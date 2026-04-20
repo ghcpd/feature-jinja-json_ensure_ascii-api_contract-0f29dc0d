@@ -1,0 +1,720 @@
+# 🤖 Copilot CLI Session
+
+> [!NOTE]
+> - **Session ID:** `991cc843-9f33-4b39-9e78-67fea531f490`  
+> - **Started:** 4/20/2026, 7:07:11 AM  
+> - **Duration:** 1m 2s  
+> - **Exported:** 4/20/2026, 7:08:14 AM  
+
+---
+
+<sub>⏱️ 2s</sub>
+
+### 👤 User
+
+Read the file /tmp/prompt_475288c8.txt for your full task instructions. Follow them precisely.
+
+---
+
+<sub>⏱️ 7s</sub>
+
+### 💬 Copilot
+
+I’m pulling in the task instructions first, then I’ll inspect the relevant code and make the requested change end to end.
+
+---
+
+<sub>⏱️ 7s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/prompt_475288c8.txt.**
+
+/tmp/prompt_475288c8.txt
+
+<details>
+<summary>47 lines</summary>
+
+````
+1. You are an expert software engineer working in a repository to fix a reported issue.
+2. 
+3. Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+4. 
+5. ## Repository
+6. - Repo: pallets/jinja
+7. - Local repo: /tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo  (read & edit files here)
+8. - Docker container: bugbash-b3865497  (test here, repo mounted at /repo)
+9. 
+10. ## Problem Statement
+11. After upgrading Jinja2 to the latest version, my custom JSON serialization setup is broken. I have a project where I use a custom JSON serializer for rendering data in my templates using the `tojson` filter, and I configure it through environment policies. I've been doing this for a long time and it always worked fine.
+12. 
+13. Basically what happens is that my custom serializer function is now receiving an extra keyword argument that I never configured and don't expect. It's causing an assertion error in my code because I'm validating the options being passed in. Before the upgrade, the only options my function would receive were the ones I explicitly set in the `json.dumps_kwargs` policy, but now there's an additional `ensure_ascii` parameter showing up that I never asked for.
+14. 
+15. My setup looks something like this — I set a custom dumps function and some custom kwargs through the environment policies, and then use `{{ value|tojson }}` in my templates. The dumps function is now getting called with arguments I didn't configure.
+16. 
+17. This broke my CI pipeline because my custom serializer has strict validation on the options it accepts. I'm not sure what changed, but maybe there was some refactoring of how JSON settings get merged? Or maybe a new dependency version changed something about how keyword arguments are being forwarded?
+18. 
+19. This is really frustrating because it was working perfectly before. My templates render JSON for a single-page application frontend and now the whole build is failing. I'd expect that if I only set specific kwargs through the policies, only those kwargs should be passed to my dumps function — nothing more, nothing less.
+20. 
+21. ## Setup (if needed)
+22. ```bash
+23. docker exec bugbash-b3865497 bash -c "cd /repo && pip install -e ."
+24. ```
+25. 
+26. ## Testing
+27. Files are bind-mounted — edits in /tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo are immediately visible
+28. in the container. No sync step is needed.
+29. ```bash
+30. docker exec bugbash-b3865497 bash -c "cd /repo && python3 -m pytest tests/test_filters.py::TestFilter::test_json_dump -xvs"
+31. ```
+32. 
+33. ## Workflow
+34. 1. **Explore**: Read and explore the source code at /tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo.
+35.    Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+36. 2. **Root Cause**: Analyze the problem statement to identify the root cause.
+37. 3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo.
+38. 4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+39.    docker exec bugbash-b3865497 bash -c "cd /repo && python3 -m pytest tests/test_filters.py::TestFilter::test_json_dump -xvs"
+40. 5. **Iterate** until all tests pass.
+41. 6. **Final Patch**: Run `cd /tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo && git diff` to output the final patch.
+42. 
+43. IMPORTANT:
+44. - Only modify files necessary to fix the bug.
+45. - Do NOT refactor or change unrelated code.
+46. - Ensure ALL existing tests still pass.
+47.
+````
+
+</details>
+
+
+---
+
+<sub>⏱️ 14s</sub>
+
+### 💬 Copilot
+
+I found the issue description: it looks like `tojson` is forwarding an unexpected `ensure_ascii` kwarg. I’m tracing the policy merge in the source now so I can patch the smallest surface that restores the old contract.
+
+---
+
+<sub>⏱️ 14s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo/src**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "ensure_ascii|json.dumps|tojson|dumps_kwargs|json.dumps_kwargs|json.dumps_function",
+  "path": "/tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo/src",
+  "output_mode": "content",
+  "glob": "**/*.py",
+  "-n": true,
+  "-C": 2
+}
+```
+
+</details>
+
+<details>
+<summary>69 lines</summary>
+
+```
+/tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo/src/jinja2/utils.py-635-
+/tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo/src/jinja2/utils.py-636-
+/tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo/src/jinja2/utils.py:637:def htmlsafe_json_dumps(
+/tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo/src/jinja2/utils.py-638-    obj: t.Any, dumps: t.Callable[..., str] | None = None, **kwargs: t.Any
+/tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo/src/jinja2/utils.py-639-) -> markupsafe.Markup:
+/tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo/src/jinja2/utils.py:640:    """Serialize an object to a string of JSON with :func:`json.dumps`,
+/tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo/src/jinja2/utils.py-641-    then replace HTML-unsafe characters with Unicode escapes and mark
+/tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo/src/jinja2/utils.py-642-    the result safe with :class:`~markupsafe.Markup`.
+/tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo/src/jinja2/utils.py-643-
+/tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo/src/jinja2/utils.py:644:    This is available in templates as the ``|tojson`` filter.
+/tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo/src/jinja2/utils.py-645-
+/tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo/src/jinja2/utils.py-646-    The following characters are escaped: ``<``, ``>``, ``&``, ``'``.
+--
+/tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo/src/jinja2/utils.py-653-    :param obj: The object to serialize to JSON.
+/tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo/src/jinja2/utils.py-654-    :param dumps: The ``dumps`` function to use. Defaults to
+/tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo/src/jinja2/utils.py:655:        ``env.policies["json.dumps_function"]``, which defaults to
+/tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo/src/jinja2/utils.py:656:        :func:`json.dumps`.
+/tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo/src/jinja2/utils.py-657-    :param kwargs: Extra arguments to pass to ``dumps``. Merged onto
+/tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo/src/jinja2/utils.py:658:        ``env.policies["json.dumps_kwargs"]``.
+/tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo/src/jinja2/utils.py-659-
+/tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo/src/jinja2/utils.py-660-    .. versionchanged:: 3.0
+--
+/tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo/src/jinja2/utils.py-664-    """
+/tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo/src/jinja2/utils.py-665-    if dumps is None:
+/tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo/src/jinja2/utils.py:666:        dumps = json.dumps
+/tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo/src/jinja2/utils.py-667-
+/tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo/src/jinja2/utils.py-668-    return markupsafe.Markup(
+--
+/tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo/src/jinja2/defaults.py-47-    "truncate.leeway": 5,
+/tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo/src/jinja2/defaults.py-48-    "truncate.end": "...",
+/tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo/src/jinja2/defaults.py:49:    "json.dumps_function": None,
+/tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo/src/jinja2/defaults.py:50:    "json.dumps_kwargs": {"sort_keys": True},
+/tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo/src/jinja2/defaults.py:51:    "json.ensure_ascii": True,
+/tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo/src/jinja2/defaults.py-52-    "ext.i18n.trimmed": False,
+/tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo/src/jinja2/defaults.py-53-}
+--
+/tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo/src/jinja2/filters.py-21-from .exceptions import FilterArgumentError
+/tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo/src/jinja2/filters.py-22-from .runtime import Undefined
+/tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo/src/jinja2/filters.py:23:from .utils import htmlsafe_json_dumps
+/tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo/src/jinja2/filters.py-24-from .utils import pass_context
+/tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo/src/jinja2/filters.py-25-from .utils import pass_environment
+--
+/tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo/src/jinja2/filters.py-1691-
+/tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo/src/jinja2/filters.py-1692-@pass_eval_context
+/tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo/src/jinja2/filters.py:1693:def do_tojson(
+/tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo/src/jinja2/filters.py-1694-    eval_ctx: "EvalContext", value: t.Any, indent: int | None = None
+/tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo/src/jinja2/filters.py-1695-) -> Markup:
+--
+/tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo/src/jinja2/filters.py-1709-    """
+/tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo/src/jinja2/filters.py-1710-    policies = eval_ctx.environment.policies
+/tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo/src/jinja2/filters.py:1711:    dumps = policies["json.dumps_function"]
+/tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo/src/jinja2/filters.py:1712:    kwargs = policies["json.dumps_kwargs"]
+/tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo/src/jinja2/filters.py-1713-
+/tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo/src/jinja2/filters.py:1714:    # Apply ensure_ascii policy if not explicitly set in dumps_kwargs
+/tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo/src/jinja2/filters.py:1715:    if "ensure_ascii" not in kwargs:
+/tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo/src/jinja2/filters.py:1716:        kwargs = {**kwargs, "ensure_ascii": policies["json.ensure_ascii"]}
+/tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo/src/jinja2/filters.py-1717-
+/tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo/src/jinja2/filters.py-1718-    if indent is not None:
+--
+/tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo/src/jinja2/filters.py-1720-        kwargs["indent"] = indent
+/tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo/src/jinja2/filters.py-1721-
+/tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo/src/jinja2/filters.py:1722:    return htmlsafe_json_dumps(value, dumps=dumps, **kwargs)
+/tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo/src/jinja2/filters.py-1723-
+/tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo/src/jinja2/filters.py-1724-
+--
+/tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo/src/jinja2/filters.py-1871-    "wordwrap": do_wordwrap,
+/tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo/src/jinja2/filters.py-1872-    "xmlattr": do_xmlattr,
+/tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo/src/jinja2/filters.py:1873:    "tojson": do_tojson,
+/tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo/src/jinja2/filters.py-1874-}
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 14s</sub>
+
+### ✅ `glob`
+
+**/tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo**
+
+"src/**/*.py" in /tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo
+
+<details>
+<summary>25 matches</summary>
+
+```
+/tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo/src/jinja2/nativetypes.py
+/tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo/src/jinja2/visitor.py
+/tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo/src/jinja2/utils.py
+/tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo/src/jinja2/async_utils.py
+/tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo/src/jinja2/idtracking.py
+/tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo/src/jinja2/optimizer.py
+/tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo/src/jinja2/tests.py
+/tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo/src/jinja2/defaults.py
+/tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo/src/jinja2/environment.py
+/tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo/src/jinja2/lexer.py
+/tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo/src/jinja2/runtime.py
+/tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo/src/jinja2/_identifier.py
+/tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo/src/jinja2/bccache.py
+/tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo/src/jinja2/loaders.py
+/tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo/src/jinja2/sandbox.py
+/tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo/src/jinja2/meta.py
+/tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo/src/jinja2/__init__.py
+/tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo/src/jinja2/compiler.py
+/tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo/src/jinja2/constants.py
+/tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo/src/jinja2/parser.py
+/tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo/src/jinja2/filters.py
+/tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo/src/jinja2/nodes.py
+/tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo/src/jinja2/ext.py
+/tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo/src/jinja2/exceptions.py
+/tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo/src/jinja2/debug.py
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 19s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo/src/jinja2/filters.py.**
+
+/tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo/src/jinja2/filters.py (lines 1698-1725)
+
+<details>
+<summary>28 lines</summary>
+
+```
+1698. 
+1699.     The returned string is safe to render in HTML documents and
+1700.     ``<script>`` tags. The exception is in HTML attributes that are
+1701.     double quoted; either use single quotes or the ``|forceescape``
+1702.     filter.
+1703. 
+1704.     :param value: The object to serialize to JSON.
+1705.     :param indent: The ``indent`` parameter passed to ``dumps``, for
+1706.         pretty-printing the value.
+1707. 
+1708.     .. versionadded:: 2.9
+1709.     """
+1710.     policies = eval_ctx.environment.policies
+1711.     dumps = policies["json.dumps_function"]
+1712.     kwargs = policies["json.dumps_kwargs"]
+1713. 
+1714.     # Apply ensure_ascii policy if not explicitly set in dumps_kwargs
+1715.     if "ensure_ascii" not in kwargs:
+1716.         kwargs = {**kwargs, "ensure_ascii": policies["json.ensure_ascii"]}
+1717. 
+1718.     if indent is not None:
+1719.         kwargs = kwargs.copy()
+1720.         kwargs["indent"] = indent
+1721. 
+1722.     return htmlsafe_json_dumps(value, dumps=dumps, **kwargs)
+1723. 
+1724. 
+1725. def prepare_map(
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 19s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo/src/jinja2/defaults.py.**
+
+/tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo/src/jinja2/defaults.py (lines 40-55)
+
+<details>
+<summary>15 lines</summary>
+
+```
+40. 
+41. # default policies
+42. DEFAULT_POLICIES: dict[str, t.Any] = {
+43.     "compiler.ascii_str": True,
+44.     "urlize.rel": "noopener",
+45.     "urlize.target": None,
+46.     "urlize.extra_schemes": None,
+47.     "truncate.leeway": 5,
+48.     "truncate.end": "...",
+49.     "json.dumps_function": None,
+50.     "json.dumps_kwargs": {"sort_keys": True},
+51.     "json.ensure_ascii": True,
+52.     "ext.i18n.trimmed": False,
+53. }
+54.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 19s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo/src/jinja2/utils.py.**
+
+/tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo/src/jinja2/utils.py (lines 637-675)
+
+<details>
+<summary>39 lines</summary>
+
+```
+637. def htmlsafe_json_dumps(
+638.     obj: t.Any, dumps: t.Callable[..., str] | None = None, **kwargs: t.Any
+639. ) -> markupsafe.Markup:
+640.     """Serialize an object to a string of JSON with :func:`json.dumps`,
+641.     then replace HTML-unsafe characters with Unicode escapes and mark
+642.     the result safe with :class:`~markupsafe.Markup`.
+643. 
+644.     This is available in templates as the ``|tojson`` filter.
+645. 
+646.     The following characters are escaped: ``<``, ``>``, ``&``, ``'``.
+647. 
+648.     The returned string is safe to render in HTML documents and
+649.     ``<script>`` tags. The exception is in HTML attributes that are
+650.     double quoted; either use single quotes or the ``|forceescape``
+651.     filter.
+652. 
+653.     :param obj: The object to serialize to JSON.
+654.     :param dumps: The ``dumps`` function to use. Defaults to
+655.         ``env.policies["json.dumps_function"]``, which defaults to
+656.         :func:`json.dumps`.
+657.     :param kwargs: Extra arguments to pass to ``dumps``. Merged onto
+658.         ``env.policies["json.dumps_kwargs"]``.
+659. 
+660.     .. versionchanged:: 3.0
+661.         The ``dumper`` parameter is renamed to ``dumps``.
+662. 
+663.     .. versionadded:: 2.9
+664.     """
+665.     if dumps is None:
+666.         dumps = json.dumps
+667. 
+668.     return markupsafe.Markup(
+669.         dumps(obj, **kwargs)
+670.         .replace("<", "\\u003c")
+671.         .replace(">", "\\u003e")
+672.         .replace("&", "\\u0026")
+673.         .replace("'", "\\u0027")
+674.     )
+675.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 26s</sub>
+
+### 💬 Copilot
+
+I found the regression point: `do_tojson` now injects `ensure_ascii` into the custom serializer call even when the user only configured `json.dumps_function` and `json.dumps_kwargs`. I’m checking whether that policy is documented anywhere before removing the extra kwarg injection.
+
+---
+
+<sub>⏱️ 26s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "json\\.ensure_ascii|ensure_ascii policy|ensure_ascii",
+  "path": "/tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo",
+  "output_mode": "content",
+  "glob": "**/*.{py,rst,md}",
+  "-n": true,
+  "-C": 2,
+  "head_limit": 80
+}
+```
+
+</details>
+
+<details>
+<summary>13 lines</summary>
+
+```
+/tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo/src/jinja2/defaults.py-49-    "json.dumps_function": None,
+/tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo/src/jinja2/defaults.py-50-    "json.dumps_kwargs": {"sort_keys": True},
+/tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo/src/jinja2/defaults.py:51:    "json.ensure_ascii": True,
+/tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo/src/jinja2/defaults.py-52-    "ext.i18n.trimmed": False,
+/tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo/src/jinja2/defaults.py-53-}
+--
+/tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo/src/jinja2/filters.py-1712-    kwargs = policies["json.dumps_kwargs"]
+/tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo/src/jinja2/filters.py-1713-
+/tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo/src/jinja2/filters.py:1714:    # Apply ensure_ascii policy if not explicitly set in dumps_kwargs
+/tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo/src/jinja2/filters.py:1715:    if "ensure_ascii" not in kwargs:
+/tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo/src/jinja2/filters.py:1716:        kwargs = {**kwargs, "ensure_ascii": policies["json.ensure_ascii"]}
+/tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo/src/jinja2/filters.py-1717-
+/tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo/src/jinja2/filters.py-1718-    if indent is not None:
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 28s</sub>
+
+### ✅ `bash`
+
+**Run failing filter test in container**
+
+$ cd /tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo && docker exec bugbash-b3865497 bash -lc 'cd /repo && python3 -m pytest tests/test_filters.py::TestFilter::test_json_dump -xvs'
+
+<details>
+<summary>58 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-8.3.5, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: anyio-4.9.0, timeout-2.4.0
+collecting ... collected 1 item
+
+tests/test_filters.py::TestFilter::test_json_dump FAILED
+
+=================================== FAILURES ===================================
+__________________________ TestFilter.test_json_dump ___________________________
+
+self = <test_filters.TestFilter object at 0x72ec333ea260>
+
+    def test_json_dump(self):
+        env = Environment(autoescape=True)
+        t = env.from_string("{{ x|tojson }}")
+        assert t.render(x={"foo": "bar"}) == '{"foo": "bar"}'
+        assert t.render(x="\"ba&r'") == r'"\"ba\u0026r\u0027"'
+        assert t.render(x="<bar>") == r'"\u003cbar\u003e"'
+    
+        def my_dumps(value, **options):
+            assert options == {"foo": "bar"}
+            return "42"
+    
+        env.policies["json.dumps_function"] = my_dumps
+        env.policies["json.dumps_kwargs"] = {"foo": "bar"}
+>       assert t.render(x=23) == "42"
+
+tests/test_filters.py:829: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/jinja2/environment.py:1292: in render
+    self.environment.handle_exception()
+src/jinja2/environment.py:941: in handle_exception
+    raise rewrite_traceback_stack(source=source)
+<template>:1: in top-level template code
+    ???
+src/jinja2/filters.py:1722: in do_tojson
+    return htmlsafe_json_dumps(value, dumps=dumps, **kwargs)
+src/jinja2/utils.py:669: in htmlsafe_json_dumps
+    dumps(obj, **kwargs)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = 23, options = {'ensure_ascii': True, 'foo': 'bar'}
+@py_assert2 = {'foo': 'bar'}, @py_assert1 = False
+@py_format4 = "{'ensure_asci... 'foo': 'bar'} == {'foo': 'bar'}\n~\n~Omitting 1 identical items, use -vv to show\n~Left contains 1 m...m:\n~{'ensure_ascii': True}\n~\n~Full diff:\n~  {...\n~\n~...Full output truncated (3 lines hidden), use '-vv' to show"
+@py_format6 = "assert {'ensure_asci... 'foo': 'bar'} == {'foo': 'bar'}\n~\n~Omitting 1 identical items, use -vv to show\n~Left conta...m:\n~{'ensure_ascii': True}\n~\n~Full diff:\n~  {...\n~\n~...Full output truncated (3 lines hidden), use '-vv' to show"
+
+    def my_dumps(value, **options):
+>       assert options == {"foo": "bar"}
+E       AssertionError: assert {'ensure_asci... 'foo': 'bar'} == {'foo': 'bar'}
+E         
+E         Omitting 1 identical items, use -vv to show
+E         Left contains 1 more item:
+E         {'ensure_ascii': True}
+E         
+E         Full diff:
+E           {...
+E         
+E         ...Full output truncated (3 lines hidden), use '-vv' to show
+
+tests/test_filters.py:824: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_filters.py::TestFilter::test_json_dump - AssertionError: as...
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+============================== 1 failed in 0.27s ===============================
+<exited with exit code 1>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 45s</sub>
+
+### 💬 Copilot
+
+The fix is narrow: keep `json.ensure_ascii` for Jinja’s default serializer, but stop forcing it into a user-supplied `json.dumps_function`. That restores the old kwargs contract without touching unrelated behavior.
+
+---
+
+<sub>⏱️ 45s</sub>
+
+### ✅ `apply_patch`
+
+<details>
+<summary>Arguments</summary>
+
+```json
+"*** Begin Patch\n*** Update File: /tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo/src/jinja2/filters.py\n@@\n-    # Apply ensure_ascii policy if not explicitly set in dumps_kwargs\n-    if \"ensure_ascii\" not in kwargs:\n+    # Only apply ensure_ascii when using the default serializer so custom\n+    # dumps functions continue to receive only the configured kwargs.\n+    if dumps is None and \"ensure_ascii\" not in kwargs:\n         kwargs = {**kwargs, \"ensure_ascii\": policies[\"json.ensure_ascii\"]}\n*** End Patch\n"
+```
+
+</details>
+
+```
+Modified 1 file(s): /tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo/src/jinja2/filters.py
+```
+
+
+---
+
+<sub>⏱️ 50s</sub>
+
+### ✅ `bash`
+
+**Run targeted filter test in container**
+
+$ cd /tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo && docker exec bugbash-b3865497 bash -lc 'cd /repo && python3 -m pytest tests/test_filters.py::TestFilter::test_json_dump -xvs'
+
+<details>
+<summary>10 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-8.3.5, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: anyio-4.9.0, timeout-2.4.0
+collecting ... collected 1 item
+
+tests/test_filters.py::TestFilter::test_json_dump PASSED
+
+============================== 1 passed in 0.03s ===============================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 53s</sub>
+
+### ✅ `bash`
+
+**Run full test suite in container**
+
+$ cd /tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo && docker exec bugbash-b3865497 bash -lc 'cd /repo && python3 -m pytest'
+
+<details>
+<summary>40 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-8.3.5, pluggy-1.6.0
+rootdir: /repo
+configfile: pyproject.toml
+testpaths: tests
+plugins: anyio-4.9.0, timeout-2.4.0
+collected 911 items
+
+tests/test_api.py ..................................                     [  3%]
+tests/test_async.py .................................................... [  9%]
+........................                                                 [ 12%]
+tests/test_async_filters.py ............................................ [ 16%]
+.....                                                                    [ 17%]
+tests/test_bytecode_cache.py ...                                         [ 17%]
+tests/test_compile.py ......                                             [ 18%]
+tests/test_core_tags.py ................................................ [ 23%]
+...............                                                          [ 25%]
+tests/test_debug.py .......                                              [ 26%]
+tests/test_ext.py ...................................................    [ 31%]
+tests/test_filters.py .................................................. [ 37%]
+........................................................................ [ 45%]
+..........                                                               [ 46%]
+tests/test_idtracking.py .....                                           [ 46%]
+tests/test_imports.py ...............                                    [ 48%]
+tests/test_inheritance.py ......................                         [ 50%]
+tests/test_lexnparse.py ................................................ [ 56%]
+........................................................................ [ 63%]
+..............................                                           [ 67%]
+tests/test_loader.py ...........................................         [ 72%]
+tests/test_nativetypes.py .............................                  [ 75%]
+tests/test_nodes.py .                                                    [ 75%]
+tests/test_pickle.py .                                                   [ 75%]
+tests/test_regression.py ............................................... [ 80%]
+.......                                                                  [ 81%]
+tests/test_runtime.py ...................                                [ 83%]
+tests/test_security.py .................                                 [ 85%]
+tests/test_tests.py .................................................... [ 90%]
+......................................................                   [ 96%]
+tests/test_utils.py ............................                         [100%]
+
+============================= 911 passed in 2.77s ==============================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 56s</sub>
+
+### 💬 Copilot
+
+The regression is fixed and the rest of the suite is clean. I’m grabbing the final diff now so I can hand back the exact patch.
+
+---
+
+<sub>⏱️ 57s</sub>
+
+### ✅ `bash`
+
+**Show final git diff**
+
+$ cd /tmp/bugbash_feature-jinja-json_ensure_ascii-api_contract-0f29dc0d_gpt-5.4_9o60ksgv/repo && git --no-pager diff
+
+<details>
+<summary>15 lines</summary>
+
+```diff
+diff --git a/src/jinja2/filters.py b/src/jinja2/filters.py
+index 7214c08..796d311 100644
+--- a/src/jinja2/filters.py
++++ b/src/jinja2/filters.py
+@@ -1711,8 +1711,9 @@ def do_tojson(
+     dumps = policies["json.dumps_function"]
+     kwargs = policies["json.dumps_kwargs"]
+ 
+-    # Apply ensure_ascii policy if not explicitly set in dumps_kwargs
+-    if "ensure_ascii" not in kwargs:
++    # Only apply ensure_ascii when using the default serializer so custom
++    # dumps functions continue to receive only the configured kwargs.
++    if dumps is None and "ensure_ascii" not in kwargs:
+         kwargs = {**kwargs, "ensure_ascii": policies["json.ensure_ascii"]}
+ 
+     if indent is not None:
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 2s</sub>
+
+### 💬 Copilot
+
+Fixed the `tojson` regression by only applying `json.ensure_ascii` when Jinja is using its default `json.dumps`. Custom `json.dumps_function` callbacks now receive exactly the kwargs configured in `json.dumps_kwargs`, which restores the previous API contract.
+
+**Patch**
+```diff
+diff --git a/src/jinja2/filters.py b/src/jinja2/filters.py
+index 7214c08..796d311 100644
+--- a/src/jinja2/filters.py
++++ b/src/jinja2/filters.py
+@@ -1711,8 +1711,9 @@ def do_tojson(
+     dumps = policies["json.dumps_function"]
+     kwargs = policies["json.dumps_kwargs"]
+ 
+-    # Apply ensure_ascii policy if not explicitly set in dumps_kwargs
+-    if "ensure_ascii" not in kwargs:
++    # Only apply ensure_ascii when using the default serializer so custom
++    # dumps functions continue to receive only the configured kwargs.
++    if dumps is None and "ensure_ascii" not in kwargs:
+         kwargs = {**kwargs, "ensure_ascii": policies["json.ensure_ascii"]}
+ 
+     if indent is not None:
+```
+
+---
+
+<sub>Generated by [GitHub Copilot CLI](https://github.com/features/copilot/cli)</sub>
