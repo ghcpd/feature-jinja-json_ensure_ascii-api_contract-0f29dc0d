@@ -1711,9 +1711,12 @@ def do_tojson(
     dumps = policies["json.dumps_function"]
     kwargs = policies["json.dumps_kwargs"]
 
-    # Apply ensure_ascii policy if not explicitly set in dumps_kwargs
-    if "ensure_ascii" not in kwargs:
-        kwargs = {**kwargs, "ensure_ascii": policies["json.ensure_ascii"]}
+    # Only the default serializer should receive the ensure_ascii policy.
+    # Custom dumps functions should only get the kwargs they were configured
+    # with through the policy.
+    if dumps is None:
+        kwargs = kwargs.copy()
+        kwargs.setdefault("ensure_ascii", policies["json.ensure_ascii"])
 
     if indent is not None:
         kwargs = kwargs.copy()
